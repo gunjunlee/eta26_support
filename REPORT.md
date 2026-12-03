@@ -69,15 +69,28 @@ $$
 $$
 For an upper bound we may drop $(r,s)=1$.
 
-Among the squarefree $r\le Z$ supported on primes $1\pmod{12}$, take the uniform distribution. Their Dirichlet series $\prod_{p\equiv1\ (12)}(1+p^{-z})$ gives a count asymptotic to $cZ/(\log Z)^{3/4}$ with $c>0$ by Selberg–Delange. For a finite $F\subset\mathcal P$ and $D\subset F$, requiring exactly the primes in $D$ to divide $r$ multiplies the series by
+Let $F\subset\mathcal P$ be finite and $D\subset F$. For the pattern in which exactly the primes of $D$ divide $r$, remove their product $d=\prod_{p\in D}p$. The remaining squarefree factor is counted up to $Z/d$ with all primes in $F$ excluded. Selberg–Delange applies to its multiplicative indicator, since the deletion changes only finitely many local factors. Relative to the unrestricted squarefree split count the limiting pattern mass is
 $$
-\prod_{p\in D}p^{-z}\prod_{p\in F}(1+p^{-z})^{-1}.
+\prod_{p\in D} p^{-1}\prod_{p\in F}(1+p^{-1})^{-1}.
 $$
-Its value at $z=1$ is the limiting probability. Thus the indicators for $p\in F$ are asymptotically independent with individual probabilities $1/(p+1)$. In the limiting distribution the count has mean $\mu_F=\sum_{p\in F}1/(p+1)$ and variance at most $\mu_F$. For fixed $M$ and $\mu_F>M$, Chebyshev bounds the probability of at most $M$ factors by $\mu_F/(\mu_F-M)^2$. Taking first $Z\to\infty$, then increasing $F$, gives zero. For each fixed $s$ the number of cancellations is therefore $o(Y/(\log Y)^{3/4})$.
+Equivalently the limiting pattern has independent inclusion probabilities $q_p=1/(p+1)$.
 
-Every powerful $s$ has a unique expression $d^2e^3$ with $e$ squarefree. There are $O(\sqrt t)$ such $s\le t$, by summing $\sqrt t/e^{3/2}$ over $e$. Hence $\sum_{s>A}1/s\ll A^{-1/2}$ over powerful $s$. Use $B(W)\ll W/(\log(2W))^{3/4}$ for $W\ge1$, as proved below. For $A<s\le\sqrt Y$ the sum of $B(Y/s)$ over powerful $s$ is $O(A^{-1/2}Y/(\log Y)^{3/4})$. For $\sqrt Y<s\le Y$, the trivial bound $Y/s$ gives $O(Y^{3/4})$. Taking $Y\to\infty$ and then $A\to\infty$ proves
+If $Q_F(r)=\#\{p\in F:p\mid r\}$, the indicator of at most $M$ distinguished factors is bounded by $2^M2^{-Q_F(r)}$. The limiting mean of the latter weight is
 $$
-C(Y)=o\!\left(Y/(\log Y)^{3/4}\right).
+2^M\prod_{p\in F}(1-q_p/2)
+\le 2^M\exp\!\left(-\tfrac12\sum_{p\in F}q_p\right).
+$$
+The reciprocal prime sum diverges and $q_p\ge 1/(2p)$, so for each fixed $M$ the upper relative density is zero. This applies with $M=\max(0,-V(s))$ for each fixed powerful part $s$.
+
+For the uniform summation put $\rho(Y)=Y/(1+\log Y)^{3/4}$ for $Y\ge1$. The unrestricted squarefree split count is $O(\rho(Y))$, by the positive leading constant in its Selberg–Delange estimate. For $1\le s\le Y$,
+$$
+\frac{\rho(Y/s)}{\rho(Y)}
+=\frac1s\left(1+\frac{\log s}{1+\log(Y/s)}\right)^{3/4}
+\le 3s^{-3/4}.
+$$
+Here $1+\log s\le3s^{1/3}$ by $\log t\le t-1$. There is no contribution for $s>Y$. Every powerful $s$ has a unique expression $d^2e^3$ with $e$ squarefree, so the sum of $s^{-3/4}$ over powerful $s$ converges by the product of the series of $d^{-3/2}$ and $e^{-9/4}$. The normalized slice for each fixed $s$ tends to zero by the finite-pattern estimate. Dominated convergence over the powerful parts now gives
+$$
+C(Y)=o(\rho(Y))=o\!\left(Y/(\log Y)^{3/4}\right).
 $$
 
 ## The three Euler products
@@ -104,10 +117,12 @@ The finite correction at $z=1$ is $2/3$. Selberg–Delange yields
 $$
 B(Y)=K_B\,Y/(\log Y)^{3/4}+O\!\left(Y/(\log Y)^{7/4}\right).
 $$
-In all these applications, expand the first prime coefficients in Dirichlet characters modulo $12$. After extraction of their $L$-powers the remaining Euler product converges absolutely for $\Re z>1/2$. Nonprincipal $L$-powers have analytic branches in the fixed-modulus zero-free region at $1$. The principal exponent supplies the stated logarithmic powers and the reciprocal gamma factor. [De la Bretèche and Tenenbaum, *Remarks on the Selberg–Delange method*](https://arxiv.org/abs/2010.12929)
+For the analytic estimate one can use Theorem 1.2 of de la Bretèche and Tenenbaum with $r=1$, $\sigma=3/4$, and $A=4$. Every multiplicative indicator, finite deletion, and twist used here has absolute value at most one. The prime reciprocal sums are bounded by those of all primes, and the prime-power convergence in (1.11) follows from $2\sigma>1$. Away from finitely many deleted primes the first prime coefficient depends only on the residue class modulo $12$. The prime number theorem in these fixed progressions gives the mean-prime estimate in (1.2) for each such function and every fixed power of the logarithm. The principal exponents are $1/2$ for the unrestricted norm indicators, $1/4$ for the intersection and squarefree split indicators, and $0$ for the two twists. Formula (1.10) gives the leading Euler-product value divided by $\Gamma(\rho)$ for positive exponent $\rho$. When $\rho=0$ the coefficients in that expansion vanish. The remainder in (1.12) is smaller than the errors displayed above. [De la Bretèche and Tenenbaum, Theorem 1.2 and (1.10)](https://arxiv.org/pdf/2010.12929#page=3)
 
 Substitution in the exact support count gives the theorem. Replacing $Y=12X+13$ by $12X$ and $\log Y$ by $\log X$ costs $O(X/(\log X)^{3/2})$.
 
-## Formal statements
+## Lean verification
 
-[Eta26Support.lean](Eta26Support.lean) proves the finite support count, nonvanishing of the split-prime coefficient after reduction, the four Gaussian roots and their simplicity modulo $17$, the Eisenstein norm-one obstruction and Frobenius trace nonvanishing in a field of order $17^2$, and the bound on the number of positive-valuation factors in a cancellation. Its final theorem combines the four component estimates as explicit little-$o$ hypotheses. The CM decomposition, Hensel lifting, prime equidistribution, density bounds and Selberg–Delange estimates enter through the written proof above.
+[The main theorem](Eta26Support.lean) uses the actual integer coefficient of the eta product, with cutoff stability. It proves the support count and derives the cancellation error through the valuation identity, finite-pattern sieve, and summable bound over powerful factors. Lean also verifies the Gaussian root count and residue frequencies at every power of $17$, the relative prime count implication for reciprocal divergence, the norm support intersection and local Euler factors, and the change of index from $Y$ to $12X+13$.
+
+The CM coefficient and support identities, their local valuation comparison, ray-class prime equidistribution, and the Selberg–Delange estimates for the specified norm and deletion counts are explicit inputs to the Lean theorem. The preceding proof gives the applications of these classical results.
