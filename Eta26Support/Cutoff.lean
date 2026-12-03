@@ -78,6 +78,45 @@ private theorem cutoffCount_le (S : Set ℕ) {Y : ℝ} (hY : 0 ≤ Y) :
       _ = ⌊Y⌋₊ := by simp
   exact (Nat.cast_le.mpr hcard).trans (Nat.floor_le hY)
 
+private theorem secondaryScale_div_formula {s Y : ℝ} (hs : 0 < s)
+    (hY : 1 ≤ Y) (hW : 1 ≤ Y / s) :
+    secondaryScale (Y / s) / secondaryScale Y =
+      ((1 + Real.log Y) / (1 + Real.log (Y / s))) ^ (3 / 4 : ℝ) / s := by
+  have hA : 0 < 1 + Real.log Y := by linarith [Real.log_nonneg hY]
+  have hB : 0 < 1 + Real.log (Y / s) := by linarith [Real.log_nonneg hW]
+  unfold secondaryScale
+  rw [Real.div_rpow hA.le hB.le]
+  field_simp [hs.ne', (by linarith : Y ≠ 0), (Real.rpow_pos_of_pos hA (3 / 4 : ℝ)).ne',
+    (Real.rpow_pos_of_pos hB (3 / 4 : ℝ)).ne']
+  ring
+
+/-- A fixed dilation of the cutoff changes the secondary scale by its reciprocal. -/
+theorem secondaryScale_div_tendsto {s : ℝ} (hs : 0 < s) :
+    Tendsto (fun Y : ℝ => secondaryScale (Y / s) / secondaryScale Y) atTop (𝓝 (1 / s)) := by
+  have hlog : Tendsto (fun Y : ℝ => Real.log (Y / s)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_id.atTop_div_const hs)
+  have hden : Tendsto (fun Y : ℝ => 1 + Real.log (Y / s)) atTop atTop :=
+    tendsto_atTop_mono (fun Y => le_add_of_nonneg_left (by norm_num)) hlog
+  have hsmall : Tendsto (fun Y : ℝ => Real.log s / (1 + Real.log (Y / s))) atTop (𝓝 0) :=
+    Tendsto.div_atTop tendsto_const_nhds hden
+  have hratio : Tendsto (fun Y : ℝ => (1 + Real.log Y) / (1 + Real.log (Y / s))) atTop (𝓝 1) := by
+    have h : Tendsto (fun Y => 1 + Real.log s / (1 + Real.log (Y / s))) atTop (𝓝 (1 : ℝ)) := by
+      simpa using tendsto_const_nhds.add hsmall
+    apply h.congr'
+    filter_upwards [eventually_ge_atTop (max 1 s)] with Y hY
+    have hY₁ : 1 ≤ Y := (le_max_left _ _).trans hY
+    have hW : 1 ≤ Y / s := (le_div_iff₀ hs).2 (by simpa using (le_max_right _ _).trans hY)
+    have hpos : 1 + Real.log (Y / s) ≠ 0 := by linarith [Real.log_nonneg hW]
+    rw [Real.log_div (by linarith : Y ≠ 0) hs.ne'] at hpos ⊢
+    field_simp [hpos]
+    ring
+  have hp := (hratio.rpow_const (p := (3 / 4 : ℝ)) (Or.inr (by norm_num))).div_const s
+  simp only [Real.one_rpow] at hp
+  apply hp.congr'
+  filter_upwards [eventually_ge_atTop (max 1 s)] with Y hY
+  exact (secondaryScale_div_formula hs ((le_max_left _ _).trans hY)
+    ((le_div_iff₀ hs).2 (by simpa using (le_max_right _ _).trans hY))).symm
+
 /-- The quotient of the two logarithmic scales has a summable majorant when
 restricted to powerful divisors. The bound is uniform in the large cutoff. -/
 theorem secondaryScale_div_bound {Y s : ℝ} (hs : 1 ≤ s) (hYs : s ≤ Y) :
@@ -100,15 +139,7 @@ theorem secondaryScale_div_bound {Y s : ℝ} (hs : 1 ≤ s) (hYs : s ≤ Y) :
     have h := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hs0 (1 / 3 : ℝ))
     rw [Real.log_rpow hs0] at h
     linarith
-  have hrew :
-      secondaryScale (Y / s) / secondaryScale Y =
-        ((1 + Real.log Y) / (1 + Real.log (Y / s))) ^ (3 / 4 : ℝ) / s := by
-    unfold secondaryScale
-    rw [Real.div_rpow hA.le hB0.le]
-    field_simp [hs0.ne', hY0.ne', (Real.rpow_pos_of_pos hA (3 / 4 : ℝ)).ne',
-      (Real.rpow_pos_of_pos hB0 (3 / 4 : ℝ)).ne']
-    ring
-  rw [hrew]
+  rw [secondaryScale_div_formula hs0 hY hW]
   calc
     _ ≤ (3 * s ^ (1 / 3 : ℝ)) ^ (3 / 4 : ℝ) / s :=
       div_le_div_of_nonneg_right (Real.rpow_le_rpow (div_nonneg hA.le hB0.le)

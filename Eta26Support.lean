@@ -1,4 +1,10 @@
-import Eta26Support.Cancellation
+import Eta26Support.CMPrimePowers
+import Eta26Support.CMRayBridge
+import Eta26Support.FiniteDeletion
+import Eta26Support.LogNormalization
+import Eta26Support.NormConstants
+import Eta26Support.SquarefreeTransfer
+import Eta26Support.SupportEulerProduct
 import Eta26Support.EtaProduct
 import Eta26Support.GaussianRatios
 import Eta26Support.NormSupports
@@ -32,15 +38,6 @@ theorem support_count {ι R : Type*} [Zero R] [DecidableEq R]
     by_cases he : E x = 0 <;> by_cases hg : G x = 0 <;> by_cases h : E x = G x <;>
       simp_all [filter_insert] <;> omega
 
-/-- At a split prime, reducing the Hecke prime-power sum modulo one of the
-two prime ideals leaves the twelfth-power character value from the other ideal. -/
-theorem split_coefficient_ne_zero {R k : Type*} [CommRing R] [Field k]
-    (f : R →+* k) (A C : R) (hA : f A = 0) (hC : f C ≠ 0) (n : ℕ) :
-    ∑ j ∈ range (n + 1), A ^ j * C ^ (n - j) ≠ 0 := by
-  intro h
-  have hz := congrArg f h
-  simp [map_sum, map_mul, map_pow, hA, sum_range_succ', hC] at hz
-
 /-- The four Gaussian residue classes contributing a positive valuation at 17. -/
 theorem gaussian_roots_mod_seventeen :
     (univ.filter fun r : ZMod 17 => r ^ 12 = -1) = {2, 8, 9, 15} := by
@@ -54,40 +51,6 @@ theorem gaussian_roots_simple (r : ZMod 17) (hr : r ^ 12 = -1) :
     rintro rfl
     norm_num at hr
   exact mul_ne_zero (by decide) (pow_ne_zero _ hn)
-
-/-- On the Eisenstein norm-one subgroup of order 18, the twelfth power
-cannot be minus one in odd characteristic. -/
-theorem eisenstein_norm_one {K : Type*} [Field K] [NeZero (2 : K)]
-    (r : K) (h : r ^ 18 = 1) : r ^ 12 ≠ -1 := by
-  intro hr
-  have h36 : r ^ 36 = 1 := by rw [show 36 = 18 * 2 by decide, pow_mul, h, one_pow]
-  have hc : (-1 : K) ^ 3 = 1 := by
-    rw [← hr, ← pow_mul]
-    exact h36
-  have : (2 : K) = 0 := by linear_combination -hc
-  exact (NeZero.ne _) this
-
-/-- In the residue field, an Eisenstein trace is a unit whenever the ratio of
-the conjugate residues belongs to the norm-one group. -/
-theorem eisenstein_trace_ne_zero {K : Type*} [Field K] [NeZero (2 : K)]
-    (a b : K) (hb : b ≠ 0) (h : (a / b) ^ 18 = 1) :
-    a ^ 12 + b ^ 12 ≠ 0 := by
-  intro heq
-  apply eisenstein_norm_one _ h
-  rw [div_pow, div_eq_iff (pow_ne_zero 12 hb)]
-  linear_combination heq
-
-/-- For every nonzero element of the residue field of size 17², the sum of
-the twelfth powers of the element and its Frobenius conjugate is nonzero. -/
-theorem eisenstein_frobenius_trace {K : Type*} [Field K] [Fintype K] [NeZero (2 : K)]
-    (hK : Fintype.card K = 289) (a : K) (ha : a ≠ 0) :
-    a ^ 12 + (a ^ 17) ^ 12 ≠ 0 := by
-  apply eisenstein_trace_ne_zero _ _ (pow_ne_zero _ ha)
-  have h288 : a ^ 288 = 1 := by
-    simpa [hK] using FiniteField.pow_card_sub_one_eq_one a ha
-  rw [div_pow, div_eq_one_iff_eq (pow_ne_zero _ (pow_ne_zero _ ha)), ← pow_mul]
-  change a ^ 18 = a ^ (18 + 288)
-  rw [pow_add, h288, mul_one]
 
 /-- If the total valuation difference vanishes, the powerful part bounds the
 number of prime factors of the squarefree part with positive valuation. -/
@@ -132,29 +95,34 @@ private theorem trace_count_identity {K : Type*} [Field K]
   unfold cutoffCount
   exact_mod_cast h
 
-/-- The expansion on the CM index. The three norm-count errors and the
-finite-deletion limits are the inputs from Selberg–Delange. Cancellation at the
-intersection scale follows from the positive-valuation prime sum. -/
+/-- The expansion on the CM index. The common-support estimate also gives the
+squarefree and finite-deletion limits. The positive-valuation prime sum then
+implies that cancellations are negligible at the intersection scale. -/
 theorem trace_two_term_expansion {K : Type*} [Field K]
     (E G : ℕ → K) (v : ℕ → ℕ → ℤ)
     (hEs : ∀ n, E n ≠ 0 ↔ n ∈ eisensteinSupport)
     (hGs : ∀ n, G n ≠ 0 ↔ n ∈ gaussianSupport)
     (hval : ∀ n ∈ commonSupport, E n = G n → valuationSum v n = 0)
     (hv : ∀ p, p.Prime → p % 12 = 1 → 0 ≤ v p 1)
-    (KG KE KB c : ℝ) (hc : 0 ≤ c)
+    (KG KE KB : ℝ)
     (hE : (fun Y => cutoffCount eisensteinSupport Y - (1/4 : ℝ) * KE * primaryScale Y) =O[atTop]
       logarithmicScale 1)
     (hG : (fun Y => cutoffCount gaussianSupport Y - (2/9 : ℝ) * KG * primaryScale Y) =O[atTop]
       logarithmicScale 1)
     (hB : (fun Y => cutoffCount commonSupport Y - KB * secondaryScale Y) =O[atTop]
       logarithmicScale (7/4))
-    (hd : FiniteDeletionEstimates v c)
     (hrecip : Tendsto (fun j => ∑ p ∈ positivePrimeWindow v j, 1 / (p : ℝ)) atTop atTop) :
     (fun Y => cutoffCount {n | E n ≠ G n} Y -
         (((2/9 : ℝ) * KG + (1/4 : ℝ) * KE) * primaryScale Y - KB * secondaryScale Y))
       =o[atTop] secondaryScale := by
+  have hfree := squarefree_limit_from_common_count hB
+  have hnonneg : 0 ≤ KB * (9 / Real.pi^2) := by
+    apply ge_of_tendsto hfree
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with Y hY
+    exact div_nonneg (cutoffCount_nonneg _ _) (secondaryScale_pos hY).le
+  have hdeletion := finiteDeletionEstimates_of_squarefree_limit v hfree
   have hcanc : cutoffCount {n | E n ≠ 0 ∧ E n = G n} =o[atTop] secondaryScale := by
-    apply cancellation_isLittleO v hc hv _ hd hrecip
+    apply cancellation_isLittleO v hnonneg hv _ hdeletion hrecip
     intro n hn
     have hg : G n ≠ 0 := hn.2 ▸ hn.1
     have hb := (hGs n).mp hg
@@ -183,35 +151,38 @@ noncomputable def etaNonzeroCount (X : ℝ) : ℝ := by
 def tracePrimeValuation {K : Type*} (E G : ℕ → K) (w : K → ℤ) (p a : ℕ) : ℤ :=
   w (G (p^a)) - w (E (p^a))
 
-/-- The claimed expansion for the actual eta coefficients. Its inputs are
-the CM coefficient and support identities, local valuation data, the prime
-distribution, and Selberg–Delange estimates for the norm and deletion counts. -/
-theorem two_term_expansion {K : Type*} [Field K] [CharZero K]
+/-- The expansion for the actual eta coefficients given the CM coefficient
+identity and prime-power laws, the valuation and prime distribution data,
+and Selberg–Delange estimates for the three norm counts. -/
+theorem two_term_expansion {K R k : Type*} [Field K] [CharZero K]
+    [CommRing R] [Field k] [Fintype k]
     (E G : ℕ → K) (w : K → ℤ)
     (hcm : ∀ n, (16308864 : K) * (etaCoefficient n : K) = E (12*n+13) - G (12*n+13))
     (hE1 : E 1 = 1) (hG1 : G 1 = 1)
     (hEmul : ∀ a b, a.Coprime b → E (a*b) = E a * E b)
     (hGmul : ∀ a b, a.Coprime b → G (a*b) = G a * G b)
     (hw : ∀ x y, x ≠ 0 → y ≠ 0 → w (x*y) = w x + w y)
-    (hEs : ∀ n, n % 12 = 1 → (E n ≠ 0 ↔ n ∈ eisensteinSupport))
-    (hGs : ∀ n, n % 12 = 1 → (G n ≠ 0 ↔ n ∈ gaussianSupport))
-    (hv : ∀ p, p.Prime → p % 12 = 1 → 0 ≤ w (G p) - w (E p))
-    (KG KE KB c : ℝ) (hc : 0 ≤ c)
-    (hE : (fun Y => cutoffCount eisensteinSupport Y - (1/4 : ℝ) * KE * primaryScale Y) =O[atTop]
-      logarithmicScale 1)
-    (hG : (fun Y => cutoffCount gaussianSupport Y - (2/9 : ℝ) * KG * primaryScale Y) =O[atTop]
-      logarithmicScale 1)
-    (hB : (fun Y => cutoffCount commonSupport Y - KB * secondaryScale Y) =O[atTop]
-      logarithmicScale (7/4))
-    (hd : FiniteDeletionEstimates (tracePrimeValuation E G w) c)
-    (hprimeDensity : Tendsto (fun j =>
-      ((positivePrimeWindow (tracePrimeValuation E G w) j).card : ℝ) /
-        (primeCountWindow Nat.Prime j).card) atTop (𝓝 (1/16 : ℝ))) :
+    (hElocal : CMPrimePowerLaws E (fun p => p % 3 = 2))
+    (hGlocal : CMPrimePowerLaws G (fun p => p % 4 = 3))
+    (ray : GaussianRayDistribution)
+    (residues : CMResiduesAtSeventeen (R := R) (k := k) E G w ray.base)
+    (hE : (fun Y => cutoffCount eisensteinSupport Y -
+      (1/4 : ℝ) * eisensteinNormConstant * unshiftedLogarithmicScale (1/2) Y) =O[atTop]
+      unshiftedLogarithmicScale 1)
+    (hG : (fun Y => cutoffCount gaussianSupport Y -
+      (2/9 : ℝ) * gaussianNormConstant * unshiftedLogarithmicScale (1/2) Y) =O[atTop]
+      unshiftedLogarithmicScale 1)
+    (hB : (fun Y => cutoffCount commonSupport Y -
+      commonNormConstant * unshiftedLogarithmicScale (3/4) Y) =O[atTop]
+      unshiftedLogarithmicScale (7/4)) :
     (fun X : ℝ => etaNonzeroCount X -
-      (((8/3 : ℝ) * KG + 3 * KE) * (X / (Real.log X) ^ (1/2 : ℝ)) -
-        (12 * KB) * (X / (Real.log X) ^ (3/4 : ℝ)))) =o[atTop]
+      (((8/3 : ℝ) * gaussianNormConstant + 3 * eisensteinNormConstant) *
+        (X / (Real.log X) ^ (1/2 : ℝ)) -
+        (12 * commonNormConstant) * (X / (Real.log X) ^ (3/4 : ℝ)))) =o[atTop]
       (fun X => X / (Real.log X) ^ (3/4 : ℝ)) := by
   classical
+  have hEs := eisenstein_trace_support E hE1 hEmul hElocal
+  have hGs := gaussian_trace_support G hG1 hGmul hGlocal
   let E₁ : ℕ → K := fun n => if n % 12 = 1 then E n else 0
   let G₁ : ℕ → K := fun n => if n % 12 = 1 then G n else 0
   let v := tracePrimeValuation E G w
@@ -235,13 +206,39 @@ theorem two_term_expansion {K : Type*} [Field K] [CharZero K]
     have h := valuationSum_eq_zero_of_traces_eq E G w hE1 hG1 hEmul hGmul hw hn.1 hEne
       (by simpa only [E₁, G₁, if_pos hm] using heq)
     exact h
-  have hv₁ : ∀ p, p.Prime → p % 12 = 1 → 0 ≤ v p 1 := by
-    intro p hp hm
-    simpa [v, tracePrimeValuation] using hv p hp hm
+  have hlocal (p : ℕ) (hp : p.Prime) (hm : p % 12 = 1) :
+      0 ≤ v p 1 ∧ (gaussianRootTest (ray.base p) ↔ 0 < v p 1) := by
+    have hmod3 : p % 3 = 1 := by omega
+    have hmod4 : p % 4 = 1 := by omega
+    have hEp : E p ≠ 0 := (hEs p hm).2 (by
+      refine ⟨hm, ?_⟩
+      intro q hq hqmod
+      rw [hp.primeFactors, Finset.mem_singleton] at hq
+      subst q
+      omega)
+    have hGp : G p ≠ 0 := (hGs p hm).2 (by
+      refine ⟨hm, ?_⟩
+      intro q hq hqmod
+      rw [hp.primeFactors, Finset.mem_singleton] at hq
+      subst q
+      omega)
+    simpa only [v, tracePrimeValuation, pow_one] using
+      residues.valuation_and_root hp hm hEp hGp
+  have hprimeDensity := positivePrimeWindow_density_of_ray_classes
+    (v := v) ⟨ray, fun p hp hm => (hlocal p hp hm).2⟩
+  have hv₁ (p : ℕ) (hp : p.Prime) (hm : p % 12 = 1) : 0 ≤ v p 1 :=
+    (hlocal p hp hm).1
   have hrecip : Tendsto (fun j => ∑ p ∈ positivePrimeWindow v j, 1 / (p : ℝ)) atTop atTop :=
     prime_reciprocal_diverges_of_relative_density
       (fun p => p.Prime ∧ p % 12 = 1 ∧ 0 < v p 1) (1/16 : ℝ) (by norm_num) hprimeDensity
-  have hexp := trace_two_term_expansion E₁ G₁ v hE₁ hG₁ hval hv₁ KG KE KB c hc hE hG hB hd hrecip
+  have hEreg := regularize_count_error (a := (1/2 : ℝ)) (b := (1 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE
+  have hGreg := regularize_count_error (a := (1/2 : ℝ)) (b := (1 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hG
+  have hBreg := regularize_count_error (a := (3/4 : ℝ)) (b := (7/4 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hB
+  have hexp := trace_two_term_expansion E₁ G₁ v hE₁ hG₁ hval hv₁
+    gaussianNormConstant eisensteinNormConstant commonNormConstant hEreg hGreg hBreg hrecip
   have haff := eta_expansion_reindex _ _ _ hexp
   have hset : {u | E₁ u ≠ G₁ u} = {u | u % 12 = 1 ∧ E u ≠ G u} := by
     ext u

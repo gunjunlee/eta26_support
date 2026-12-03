@@ -58,7 +58,7 @@ The Gaussian ray class group of modulus $3\cdot17^a$ is the group of invertible 
 $$
 \frac4{\varphi(17^a)}=\frac1{4\cdot17^{a-1}}
 $$
-among rational primes $p\equiv1\pmod{12}$. In particular $\mathcal P=\{p\equiv1\pmod{12}:V(p)>0\}$ has prime density $1/16$, and partial summation gives $\sum_{p\in\mathcal P}1/p=\infty$. [Serre, Chebotarev density theorem](https://www.numdam.org/articles/10.1007/BF02698692/)
+among rational primes $pequiv1pmod{12}$. The finite calculation at the first level can be made with all eight labelled choices per rational prime, using the two conjugate ideals and the four units. A repeated residue pair contributes once for each label realizing it. Among the $16^2$ possible ordered pairs, $4cdot16$ satisfy the ratio test. Uniformity for these averaged labels gives a fraction $1/4$ within the jointly split primes, whose fraction among all primes is $1/4$. In particular $\mathcal P=\{p\equiv1\pmod{12}:V(p)>0\}$ has prime density $1/16$, and partial summation gives $\sum_{p\in\mathcal P}1/p=\infty$. [Serre, Chebotarev density theorem](https://www.numdam.org/articles/10.1007/BF02698692/)
 
 ## The cancellation estimate
 
@@ -69,11 +69,29 @@ $$
 $$
 For an upper bound we may drop $(r,s)=1$.
 
-Let $F\subset\mathcal P$ be finite and $D\subset F$. For the pattern in which exactly the primes of $D$ divide $r$, remove their product $d=\prod_{p\in D}p$. The remaining squarefree factor is counted up to $Z/d$ with all primes in $F$ excluded. Selberg–Delange applies to its multiplicative indicator, since the deletion changes only finitely many local factors. Relative to the unrestricted squarefree split count the limiting pattern mass is
+Put $\rho(Y)=Y/(1+\log Y)^{3/4}$ for $Y\ge1$. Let $A(Y)$ count the squarefree integers on the common support. Dividing by a square coprime to $6$ preserves membership in that support. Möbius inversion of the squarefree indicator gives
 $$
-\prod_{p\in D} p^{-1}\prod_{p\in F}(1+p^{-1})^{-1}.
+ A(Y)=\sum_{\substack{d^2\le Y\\(d,6)=1}}\mu(d)B(Y/d^2).
 $$
-Equivalently the limiting pattern has independent inclusion probabilities $q_p=1/(p+1)$.
+For each fixed $d$, $\rho(Y/d^2)/\rho(Y)$ tends to $d^{-2}$ and is bounded by $3d^{-3/2}$ when $d^2\le Y$. This bound follows from the scale inequality below. Applying dominated convergence to the common-support estimate yields
+$$
+ \frac{A(Y)}{\rho(Y)}\longrightarrow
+ K_B\sum_{(d,6)=1}\frac{\mu(d)}{d^2}
+ =\frac{K_B}{\zeta(2)(1-2^{-2})(1-3^{-2})}
+ =\frac{9K_B}{\pi^2}.
+$$
+
+For a finite set $F$ of split primes, write $A_F(Y)$ for $A(Y)$ with those primes excluded. Squarefreeness gives the exact recurrence
+$$
+ A_F(Y)=A_{F\cup\{p\}}(Y)+A_{F\cup\{p\}}(Y/p)\qquad(p\notin F).
+$$
+Suppose $A_F(Y)/\rho(Y)$ tends to $c_F$. The normalized $A_{F\cup\{p\}}$ is bounded by the normalized $A_F$. Its difference from $c_F/(1+1/p)$ satisfies a recurrence with dilation factor $\rho(Y/p)/\rho(Y)\to1/p<1$ and a term tending to zero. Taking the upper limit of the absolute error gives an upper bound of $1/p$ times that same upper limit, hence the error tends to zero. Induction on $F$ gives the limiting ratio $\prod_{p\in F}(1+1/p)^{-1}$ relative to $A(Y)$.
+
+For $D\subset F\subset\mathcal P$, removing $d=\prod_{p\in D}p$ from a squarefree integer whose pattern in $F$ is exactly $D$ leaves an integer counted by $A_F(Y/d)$. As $\rho(Y/d)/\rho(Y)\to1/d$, the limiting pattern probability is
+$$
+ \prod_{p\in D}p^{-1}\prod_{p\in F}(1+p^{-1})^{-1}.
+$$
+These are the independent inclusion probabilities $q_p=1/(p+1)$.
 
 If $Q_F(r)=\#\{p\in F:p\mid r\}$, the indicator of at most $M$ distinguished factors is bounded by $2^M2^{-Q_F(r)}$. The limiting mean of the latter weight is
 $$
@@ -82,7 +100,7 @@ $$
 $$
 The reciprocal prime sum diverges and $q_p\ge 1/(2p)$, so for each fixed $M$ the upper relative density is zero. This applies with $M=\max(0,-V(s))$ for each fixed powerful part $s$.
 
-For the uniform summation put $\rho(Y)=Y/(1+\log Y)^{3/4}$ for $Y\ge1$. The unrestricted squarefree split count is $O(\rho(Y))$, by the positive leading constant in its Selberg–Delange estimate. For $1\le s\le Y$,
+For the summation over powerful parts, the estimate for $A(Y)$ gives a uniform $O(\rho(Y))$ bound for the unrestricted squarefree count. For $1\le s\le Y$,
 $$
 \frac{\rho(Y/s)}{\rho(Y)}
 =\frac1s\left(1+\frac{\log s}{1+\log(Y/s)}\right)^{3/4}
@@ -113,16 +131,16 @@ $$
  (1-2^{-2z})(1-3^{-2z})
  \prod_{p\equiv5,7,11\ (12)}(1-p^{-2z})^{-2}.
 $$
-The finite correction at $z=1$ is $2/3$. Selberg–Delange yields
+The finite correction at $z=1$ is $2/3$. The $L(1,\chi_{12})$ series can be grouped in consecutive blocks of length $12$, where each block is positive and $O((n+1)^{-2})$. The real Euler products in the constants also converge to positive values, since the logarithms of their factors are $O(p^{-2})$. Selberg–Delange yields
 $$
 B(Y)=K_B\,Y/(\log Y)^{3/4}+O\!\left(Y/(\log Y)^{7/4}\right).
 $$
-For the analytic estimate one can use Theorem 1.2 of de la Bretèche and Tenenbaum with $r=1$, $\sigma=3/4$, and $A=4$. Every multiplicative indicator, finite deletion, and twist used here has absolute value at most one. The prime reciprocal sums are bounded by those of all primes, and the prime-power convergence in (1.11) follows from $2\sigma>1$. Away from finitely many deleted primes the first prime coefficient depends only on the residue class modulo $12$. The prime number theorem in these fixed progressions gives the mean-prime estimate in (1.2) for each such function and every fixed power of the logarithm. The principal exponents are $1/2$ for the unrestricted norm indicators, $1/4$ for the intersection and squarefree split indicators, and $0$ for the two twists. Formula (1.10) gives the leading Euler-product value divided by $\Gamma(\rho)$ for positive exponent $\rho$. When $\rho=0$ the coefficients in that expansion vanish. The remainder in (1.12) is smaller than the errors displayed above. [De la Bretèche and Tenenbaum, Theorem 1.2 and (1.10)](https://arxiv.org/pdf/2010.12929#page=3)
+For the analytic estimate one can use Theorem 1.2 of de la Bretèche and Tenenbaum with $r=1$, $\sigma=3/4$, and $A=4$. Every norm indicator and twist used here has absolute value at most one. The prime reciprocal sums are bounded by those of all primes, and the prime-power convergence in (1.11) follows from $2\sigma>1$. Away from $2,3$ the first prime coefficient depends only on the residue class modulo $12$. The prime number theorem in these fixed progressions gives the mean-prime estimate in (1.2) for each such function and every fixed power of the logarithm. The principal exponents are $1/2$ for the unrestricted norm indicators, $1/4$ for the intersection indicator, and $0$ for the two twists. Formula (1.10) gives the leading Euler-product value divided by $\Gamma(\rho)$ for positive exponent $\rho$. When $\rho=0$ the coefficients in that expansion vanish. The remainder in (1.12) is smaller than the errors displayed above. [De la Bretèche and Tenenbaum, Theorem 1.2 and (1.10)](https://arxiv.org/pdf/2010.12929#page=3)
 
 Substitution in the exact support count gives the theorem. Replacing $Y=12X+13$ by $12X$ and $\log Y$ by $\log X$ costs $O(X/(\log X)^{3/2})$.
 
 ## Lean verification
 
-[The main theorem](Eta26Support.lean) uses the actual integer coefficient of the eta product, with cutoff stability. It proves the support count and derives the cancellation error through the valuation identity, finite-pattern sieve, and summable bound over powerful factors. Lean also verifies the Gaussian root count and residue frequencies at every power of $17$, the relative prime count implication for reciprocal divergence, the norm support intersection and local Euler factors, and the change of index from $Y$ to $12X+13$.
+[The main theorem](Eta26Support.lean) counts the actual integer coefficients of the eta product. Lean proves the CM support criteria from local prime-power laws, the Gaussian root count and residue frequency at each power of $17$, the Möbius transfer from the common support with its correction $9/\pi^2$, the deletion recurrence and its limiting factor, and the summable bound that yields the cancellation error. The local CM trace formulas at $17$ give the residue criterion in Lean, and the count of labelled pairs converts ray-class uniformity to the relative density $1/16$. Lean also proves the convergent Dirichlet-series comparison between the two supports for $\Re s>1$, defines the three Euler constants as positive real quantities, and checks the changes in cutoff and logarithmic scales.
 
-The CM coefficient and support identities, their local valuation comparison, ray-class prime equidistribution, and the Selberg–Delange estimates for the specified norm and deletion counts are explicit inputs to the Lean theorem. The preceding proof gives the applications of these classical results.
+The CM coefficient identity and local character formulas, ray-class prime equidistribution, and the three Selberg–Delange norm counts supply the arithmetic and analytic inputs to Lean. The mathematical applications of those results are given above.
